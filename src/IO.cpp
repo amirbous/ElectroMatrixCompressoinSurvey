@@ -10,13 +10,14 @@
 #include <string>
 #include <vector>
 #include <unordered_set>
+#include <unordered_map>
 
 #include <cstring>
 #include <memory>
 
 #include <chrono>
 
-void PrintCasoptHeader() {
+void PrintElectrostaticHeader() {
 
     std::cout << "*****************************************" << std::endl;
     std::cout << "*          Electrostatic v1.0           *" << std::endl;
@@ -27,12 +28,13 @@ void PrintCasoptHeader() {
 
 template <typename T_index, typename T_value>
 void LoadGeometry( std::vector<Vertex<T_index, T_value>>& vertices, 
-                  std::vector<Face<T_index, T_value>>& faces,
+                  std::vector<FaceFlat<T_index, T_value>>& faces_flat,
+                  std::vector<FaceCurved<T_index, T_value>>& faces_curved,
                   Model<T_index, T_value>& electrostatics_problem_properties) {
     
     std::cout << "Loading model geometries: " << electrostatics_problem_properties.model_name << std::endl;
 
-    for (int i = 0; i < electrostatics_problem_properties.n_electrodes; ++i) {
+    for (T_index i = 0; i < electrostatics_problem_properties.n_electrodes; ++i) {
 
         auto electro_id = electrostatics_problem_properties.electrode_ids[i];
         auto current_load_val = electrostatics_problem_properties.electrode_load_values[i];
@@ -48,71 +50,76 @@ void LoadGeometry( std::vector<Vertex<T_index, T_value>>& vertices,
 
         int vertex_offset = static_cast<int>(vertices.size());
         std::string line;
-        int num_points = 0;
-        int num_cells = 0;
+        T_index num_points = 0;
+        T_index num_cells = 0;
 
         while (std::getline(file, line)) {
-            // 1. Parse Vertices
+            
             if (line.find("POINTS") == 0) {
                 std::stringstream ss(line);
                 std::string keyword, type;
                 ss >> keyword >> num_points >> type;
 
-                for (int p = 0; p < num_points; ++p) {
+                for (T_index p = 0; p < num_points; ++p) {
                     double x, y, z;
                     file >> x >> y >> z;
                     
-                    int new_v_id = static_cast<int>(vertices.size());
+                    T_index new_v_id = static_cast<T_index>(vertices.size());
                     vertices.emplace_back(x, y, z, current_load_val, new_v_id);
                 }
             }
-            // 2. Parse Number of Cells
+            
+
             else if (line.find("CELLS") == 0) {
                 std::stringstream ss(line);
                 std::string keyword;
-                int connectivity_size;
+                T_index connectivity_size;
                 ss >> keyword >> num_cells >> connectivity_size;
             }
             // 3. Parse Faces
             else if (line.find("CONNECTIVITY") == 0) {
-                for (int c = 0; c < num_cells; ++c) {
-                    int m1, m2, m3, a1, a2, a3;
+                for (T_index c = 0; c < num_cells; ++c) {
+                    T_index m1, m2, m3, a1, a2, a3;
                     file >> m1 >> m2 >> m3 >> a1 >> a2 >> a3;
 
-                    int new_f_id = static_cast<int>(faces.size());
-                    faces.emplace_back(
+                    T_index new_f_id = static_cast<T_index>(faces_flat.size());
+                    faces_flat.emplace_back(
+                        m1 + vertex_offset, m2 + vertex_offset, m3 + vertex_offset,
+                        new_f_id
+                    );
+                    faces_curved.emplace_back(
                         m1 + vertex_offset, m2 + vertex_offset, m3 + vertex_offset,
                         a1 + vertex_offset, a2 + vertex_offset, a3 + vertex_offset,
                         new_f_id
                     );
+
                 }
             }
         }
     }
-
-
-    std::unordered_set<int> unique_main_vertices;
+    std::unordered_set<T_index> unique_main_vertices;
     
     unique_main_vertices.reserve(vertices.size()); 
 
-    for (const auto& face : faces) {
+    for (const auto& face : faces_flat) {
         unique_main_vertices.insert(face.v_main1);
         unique_main_vertices.insert(face.v_main2);
         unique_main_vertices.insert(face.v_main3);
     }
 
-    electrostatics_problem_properties.n_faces = static_cast<int>(faces.size());
-    electrostatics_problem_properties.n_main_vertices = static_cast<int>(unique_main_vertices.size());
+    electrostatics_problem_properties.n_faces = faces_flat.size();
+    electrostatics_problem_properties.n_main_vertices = unique_main_vertices.size();
     
 
     electrostatics_problem_properties.n_auxiliary_vertices = 
-        static_cast<int>(vertices.size()) - electrostatics_problem_properties.n_main_vertices;
+        static_cast<T_index>(vertices.size()) - electrostatics_problem_properties.n_main_vertices;
     
     std::cout << "Finished loading geometries." << std::endl;
     std::cout << "Total Main Vertices: " << electrostatics_problem_properties.n_main_vertices << std::endl;
     std::cout << "Total Auxiliary Vertices: " << electrostatics_problem_properties.n_auxiliary_vertices << std::endl;
     std::cout << "Total Faces: " << electrostatics_problem_properties.n_faces << std::endl;
 }
+
 
 template <typename T_index, typename T_value>
 void ReadConfig(Model<T_index, T_value>& electrostatic_model)
@@ -125,14 +132,12 @@ void ReadConfig(Model<T_index, T_value>& electrostatic_model)
         return;
     }
 
-    // first line: model name
     config_file >> electrostatic_model.model_name;
 
     T_index id;
     T_value value;
-    int i = 0;
+    T_index i = 0;
 
-    // read until end of file
     while (config_file >> id >> value) {
         electrostatic_model.electrode_ids[i] = id;
         electrostatic_model.electrode_load_values[i] = value;
@@ -145,7 +150,7 @@ void ReadConfig(Model<T_index, T_value>& electrostatic_model)
     std::cout << "Model Name: " << electrostatic_model.model_name << std::endl;
     std::cout << "Electrode IDs and Load Values:" << std::endl;
 
-    for (int j = 0; j < electrostatic_model.n_electrodes; ++j) {
+    for (T_index j = 0; j < electrostatic_model.n_electrodes; ++j) {
         std::cout << "  Electrode " << j
                   << ": ID = " << electrostatic_model.electrode_ids[j]
                   << ", Load Value = " << electrostatic_model.electrode_load_values[j]
@@ -177,7 +182,6 @@ void PrintMatrixBlockConsole(std::unique_ptr<DenseMatrix<T_index, T_value>>& A, 
         for (T_index j = col_start; j < col_end; ++j) {
             std::cout << std::left << std::setw(10) << 
                         std::fixed << std::setprecision(6) << (*A)(i, j) << " ";
-            //print_fortran((*A)(i, j));
         }
         std::cout << std::endl;
     }
@@ -218,10 +222,13 @@ template void ReadConfig<int, double>(Model<int, double>& electrostatic_model);
 template void ReadConfig<int, float>(Model<int, float>& electrostatic_model);
 
 template void LoadGeometry(std::vector<Vertex<int, double>>& vertices, 
-                   std::vector<Face<int, double>>& faces,
+                   std::vector<FaceFlat<int, double>>& faces_flat,
+                   std::vector<FaceCurved<int, double>>& faces_curved,
                    Model<int, double>& electrostatics_problem_properties);
+
 template void LoadGeometry(std::vector<Vertex<int, float>>& vertices, 
-                   std::vector<Face<int, float>>& faces,
+                   std::vector<FaceFlat<int, float>>& faces_flat,
+                   std::vector<FaceCurved<int, float>>& faces_curved,
                    Model<int, float>& electrostatics_problem_properties);
 
 template void PrintMatrixBlockConsole<int, float>(
@@ -233,7 +240,6 @@ template void PrintMatrixBlockConsole<int, double>(
     std::unique_ptr<DenseMatrix<int, double>>& A, 
     int row_start, int row_end, int col_start, int col_end
 );
-
 
 
 template void WriteAmtxText<int, float>(

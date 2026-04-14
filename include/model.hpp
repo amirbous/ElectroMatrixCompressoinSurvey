@@ -96,37 +96,39 @@ struct Vertex {
 };
 
 template<typename T_index, typename T_value>
-struct Face {
+struct FaceCurved {
 
-    Face()
+    FaceCurved()
         : v_main1(0), v_main2(0), v_main3(0),
           v_aux1(0), v_aux2(0), v_aux3(0),
           f_id(0) {}
 
-    Face(T_index v_main1, T_index v_main2, T_index v_main3)
+    FaceCurved(T_index v_main1, T_index v_main2, T_index v_main3)
         : v_main1(v_main1), v_main2(v_main2), v_main3(v_main3),
           v_aux1(0), v_aux2(0), v_aux3(0),
           f_id(0) {}
 
-    Face(T_index v_main1, T_index v_main2, T_index v_main3,
+    FaceCurved(T_index v_main1, T_index v_main2, T_index v_main3,
          T_index v_aux1, T_index v_aux2, T_index v_aux3,
          T_index f_id)
         : v_main1(v_main1), v_main2(v_main2), v_main3(v_main3),
           v_aux1(v_aux1), v_aux2(v_aux2), v_aux3(v_aux3),
           f_id(f_id) {}
 
-    Face(const Face& other)
+
+
+    FaceCurved(const FaceCurved& other)
         : v_main1(other.v_main1), v_main2(other.v_main2), v_main3(other.v_main3),
           v_aux1(other.v_aux1), v_aux2(other.v_aux2), v_aux3(other.v_aux3),
           f_id(other.f_id) {}
 
-    Face& operator=(const Face&) = default;
+    FaceCurved& operator=(const FaceCurved&) = default;
 
-    bool operator<(const Face& other) const {
+    bool operator<(const FaceCurved& other) const {
         return f_id < other.f_id;
     }
 
-    bool operator==(const Face& other) const {
+    bool operator==(const FaceCurved& other) const {
         return f_id == other.f_id;
     }
 
@@ -141,4 +143,41 @@ struct Face {
     T_index f_id;
 };
 
+
+template<typename T_index, typename T_value>
+struct FaceFlat {
+
+    FaceFlat()
+        : v_main1(0), v_main2(0), v_main3(0),
+          f_id(0) {}
+
+    FaceFlat(T_index v_main1, T_index v_main2, T_index v_main3)
+        : v_main1(v_main1), v_main2(v_main2), v_main3(v_main3),
+          f_id(0) {}
+
+    FaceFlat(T_index v_main1, T_index v_main2, T_index v_main3,
+         T_index f_id)
+        : v_main1(v_main1), v_main2(v_main2), v_main3(v_main3),
+          f_id(f_id) {}
+
+    FaceFlat(const FaceFlat& other)
+        : v_main1(other.v_main1), v_main2(other.v_main2), v_main3(other.v_main3),
+          f_id(other.f_id) {}
+
+    FaceFlat& operator=(const FaceFlat&) = default;
+
+    bool operator<(const FaceFlat& other) const {
+        return f_id < other.f_id;
+    }
+
+    bool operator==(const FaceFlat& other) const {
+        return f_id == other.f_id;
+    }
+
+    T_index v_main1;
+    T_index v_main2;
+    T_index v_main3;
+
+    T_index f_id;
+};
 #endif

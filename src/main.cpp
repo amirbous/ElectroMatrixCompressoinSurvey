@@ -1,3 +1,10 @@
+#include "include/model.hpp"
+#include "include/integrator.hpp"
+#include "include/IO.hpp"
+#include "include/ComputeModel.hpp"
+#include "include/Geometry.hpp"
+
+
 #include <iostream>
 
 #include <string>
@@ -10,11 +17,6 @@
 #include <algorithm>
 
 #include <chrono>
-
-#include "include/model.hpp"
-#include "include/integrator.hpp"
-#include "include/IO.hpp"
-#include "include/ComputeModel.hpp"
 
 
 #include <CLI/CLI.hpp>
@@ -31,11 +33,11 @@ int main(int argc, char* argv[])  {
 
     Model<index_type, value_type>& electrostatics_problem_properties = *(new Model<index_type, value_type>{});  
     std::vector<Vertex<index_type, value_type>> vertices;
-    std::vector<Face<index_type, value_type>> faces;
+    std::vector<FaceFlat<index_type, value_type>> faces_flat;
+    std::vector<FaceCurved<index_type, value_type>> faces_curved;
 
     bool write_matrix_to_file = false;
     
-    // begin flow
     CLI::App app{"C Casopt Electrostatic BEM Solver"};
 
 
@@ -51,17 +53,23 @@ int main(int argc, char* argv[])  {
     CLI11_PARSE(app, argc, argv);
     
 
-    PrintCasoptHeader();
+    PrintElectrostaticHeader();
 
 
     ReadConfig(electrostatics_problem_properties);
-    LoadGeometry(vertices, faces, electrostatics_problem_properties);
+    LoadGeometry(vertices, faces_flat, faces_curved, electrostatics_problem_properties);
+    ReorderVertices(vertices, faces_flat, faces_curved, electrostatics_problem_properties);
+
+    std::unique_ptr<DenseMatrix<index_type, value_type>> A = 
+                                                std::make_unique<DenseMatrix<index_type, value_type>>(electrostatics_problem_properties.n_main_vertices, electrostatics_problem_properties.n_main_vertices);
+    std::unique_ptr<DenseMatrix<index_type, value_type>> b = 
+                                                std::make_unique<DenseMatrix<index_type, value_type>>(electrostatics_problem_properties.n_main_vertices, 1);
+
+    AssembleMatrixLinear(electrostatics_problem_properties, vertices, faces_flat, *A, *b);
 
 
-
-    //PrintTime(begin_preprocessing, end_preprocessing, "Preprocessing time");
- 
-
+    PrintMatrixBlockConsole(A, 0, std::min<index_type>(10, A->rows), 0, std::min<index_type>(10, A->cols));
+    
     return 0;
 
 }

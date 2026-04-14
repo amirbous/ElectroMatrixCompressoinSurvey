@@ -17,6 +17,7 @@ set(SOURCES
     src/IO.cpp
     src/ComputeModel.cpp
     src/integrator.cpp
+    src/Geometry.cpp
 )
 
 

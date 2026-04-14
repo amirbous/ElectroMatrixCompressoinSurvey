@@ -9,7 +9,7 @@
 #include <vector>
 #include <chrono>
 
-void PrintCasoptHeader();
+void PrintElectrostaticHeader();
 
 
 void PrintTime(std::chrono::steady_clock::time_point t1, 
@@ -26,11 +26,11 @@ template <typename T_index, typename T_value>
 void ReadConfig(Model<T_index, T_value>& electrostatic_model);
 
 
-template<typename T_index, typename T_value>
+template <typename T_index, typename T_value>
 void LoadGeometry( std::vector<Vertex<T_index, T_value>>& vertices, 
-                  std::vector<Face<T_index, T_value>>& faces,
-                  Model<T_index, T_value>& electrostatics_problem_properties);
-
+                  std::vector<FaceFlat<T_index, T_value>>& faces_flat,
+                  std::vector<FaceCurved<T_index, T_value>>& faces_curved,
+                  Model<T_index, T_value>& electrostatics_problem_properties);  
 
 template<typename T_index, typename T_value>
 void PrintMatrixBlockConsole(std::unique_ptr<DenseMatrix<T_index, T_value>>& A, T_index row_start, T_index row_end, T_index col_start, T_index col_end);

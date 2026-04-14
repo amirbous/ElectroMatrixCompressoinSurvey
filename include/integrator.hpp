@@ -93,8 +93,6 @@ namespace AlgGeo
     template<typename T_index, typename T_value>
     Vec3<T_value> VertexPos(const Vertex<T_index, T_value> &v);
 
-
-
 }
 
 enum class ElectrostaticMode {
