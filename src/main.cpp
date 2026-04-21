@@ -3,6 +3,7 @@
 #include "include/IO.hpp"
 #include "include/ComputeModel.hpp"
 #include "include/Geometry.hpp"
+#include "include/solver.hpp"
 
 
 #include <iostream>
@@ -18,10 +19,11 @@
 
 #include <chrono>
 
+#include <limits>
 
 #include <CLI/CLI.hpp>
 
-
+#define R 1000.0f / 10
 
 int main(int argc, char* argv[])  {
 
@@ -65,11 +67,22 @@ int main(int argc, char* argv[])  {
     std::unique_ptr<DenseMatrix<index_type, value_type>> b = 
                                                 std::make_unique<DenseMatrix<index_type, value_type>>(electrostatics_problem_properties.n_main_vertices, 1);
 
+    std::chrono::steady_clock::time_point start_assemble = std::chrono::steady_clock::now();
     AssembleMatrixLinear(electrostatics_problem_properties, vertices, faces_flat, *A, *b);
+    std::chrono::steady_clock::time_point end_assemble = std::chrono::steady_clock::now();
 
 
-    PrintMatrixBlockConsole(A, 0, std::min<index_type>(10, A->rows), 0, std::min<index_type>(10, A->cols));
-    
+    std::unique_ptr<DenseMatrix<index_type, value_type>> x0 = 
+                                                std::make_unique<DenseMatrix<index_type, value_type>>(electrostatics_problem_properties.n_main_vertices, 1);
+
+    std::chrono::steady_clock::time_point start_solve = std::chrono::steady_clock::now();
+    gmres(*A, *x0, *b, 50, 1000, 1e-6);
+    std::chrono::steady_clock::time_point end_solve = std::chrono::steady_clock::now();
+
+    PrintGeomSummary(vertices, faces_flat);
+
     return 0;
 
 }
+
+

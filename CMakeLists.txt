@@ -18,6 +18,7 @@ set(SOURCES
     src/ComputeModel.cpp
     src/integrator.cpp
     src/Geometry.cpp
+    src/solver.cpp
 )
 
 

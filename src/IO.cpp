@@ -1,6 +1,8 @@
+#include "include/solver.hpp"
 #include "include/IO.hpp"
 #include "include/integrator.hpp"
 #include "include/model.hpp"
+
 
 #include <iostream>
 

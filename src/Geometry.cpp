@@ -75,6 +75,98 @@ void ReorderVertices(
 
 }
 
+template <typename T_index, typename T_value>
+void PrintGeomSummary(
+    const std::vector<Vertex<T_index, T_value>>& vertices,
+    const std::vector<FaceFlat<T_index, T_value>>& faces_flat) 
+{
+
+
+    T_value min_edge = std::numeric_limits<T_value>::max();
+    T_value max_edge = 0.0;
+    T_value sum_edge = 0.0;
+    size_t edge_count = 0;
+
+    T_value min_area = std::numeric_limits<T_value>::max();
+    T_value max_area = 0.0;
+    T_value sum_area = 0.0;
+
+    for (const auto& face : faces_flat) {
+
+        const auto& v1 = vertices[face.v_main1];
+        const auto& v2 = vertices[face.v_main2];
+        const auto& v3 = vertices[face.v_main3];
+
+        auto edge_len = [](const auto& a, const auto& b) {
+            auto dx = a.x - b.x;
+            auto dy = a.y - b.y;
+            auto dz = a.z - b.z;
+            return std::sqrt(dx*dx + dy*dy + dz*dz);
+        };
+
+        T_value e1 = edge_len(v1, v2);
+        T_value e2 = edge_len(v2, v3);
+        T_value e3 = edge_len(v3, v1);
+
+        std::array<T_value,3> edges = {e1,e2,e3};
+
+        for (auto e : edges) {
+            min_edge = std::min(min_edge, e);
+            max_edge = std::max(max_edge, e);
+            sum_edge += e;
+            edge_count++;
+        }
+
+        // triangle area
+        T_value e1x = v2.x - v1.x;
+        T_value e1y = v2.y - v1.y;
+        T_value e1z = v2.z - v1.z;
+
+        T_value e2x = v3.x - v1.x;
+        T_value e2y = v3.y - v1.y;
+        T_value e2z = v3.z - v1.z;
+
+        T_value crx = e1y * e2z - e1z * e2y;
+        T_value cry = e1z * e2x - e1x * e2z;
+        T_value crz = e1x * e2y - e1y * e2x;
+
+        T_value area = 0.5 * std::sqrt(crx*crx + cry*cry + crz*crz);
+
+        min_area = std::min(min_area, area);
+        max_area = std::max(max_area, area);
+        sum_area += area;
+    }
+
+    T_value avg_edge = sum_edge / edge_count;
+    T_value avg_area = sum_area / faces_flat.size();
+
+    std::cout << "-----------------------------------" << std::endl;
+    std::cout << "Mesh Statistics" << std::endl;
+    std::cout << "Faces:               " << faces_flat.size() << std::endl;
+    std::cout << "Vertices:            " << vertices.size() << std::endl;
+    std::cout << "Min Edge Length:     " << min_edge << std::endl;
+    std::cout << "Max Edge Length (h): " << max_edge << std::endl;
+    std::cout << "Avg Edge Length:     " << avg_edge << std::endl;
+    std::cout << "Min Triangle Area:   " << min_area << std::endl;
+    std::cout << "Max Triangle Area:   " << max_area << std::endl;
+    std::cout << "Avg Triangle Area:   " << avg_area << std::endl;
+    std::cout << "-----------------------------------" << std::endl;
+
+
+
+
+}
+
+
+template void PrintGeomSummary<int, double>(
+    const std::vector<Vertex<int, double>>& vertices,
+    const std::vector<FaceFlat<int, double>>& faces_flat
+);
+template void PrintGeomSummary<int, float>(
+    const std::vector<Vertex<int, float>>& vertices,
+    const std::vector<FaceFlat<int, float>>& faces_flat
+);
+
 
 template void ReorderVertices<int, double>(
     std::vector<Vertex<int, double>>& vertices,

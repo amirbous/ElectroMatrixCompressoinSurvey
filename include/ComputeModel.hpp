@@ -7,6 +7,9 @@
 #include <unordered_map>
 
 #include "include/model.hpp"
+#include "include/integrator.hpp"
+#include "include/Geometry.hpp"
+#include "include/solver.hpp"
 
 
 

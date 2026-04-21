@@ -1,6 +1,8 @@
 #include "include/model.hpp"
 #include "include/integrator.hpp"
 #include "include/ComputeModel.hpp"
+#include "include/Geometry.hpp"
+#include "include/solver.hpp"
 
 
 #include <cmath>
