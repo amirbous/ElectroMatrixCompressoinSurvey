@@ -12,23 +12,31 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(TARGET_EXE "elec")
 
-set(SOURCES
-    # general kernels and cpu files
-    src/main.cpp
-    src/IO.cpp
-    src/ComputeModel.cpp
-    src/Geometry.cpp
-    src/solver.cpp
 
-    # gpu kernels and files
-    gpu/ComputeModel.cu
-    gpu/solver.cu
+file(GLOB_RECURSE CPP_SOURCES CONFIGURE_DEPENDS
+
+src/*.cpp
+
 )
 
 
-add_executable(${TARGET_EXE} ${SOURCES})
+file(GLOB_RECURSE CUDA_SOURCES CONFIGURE_DEPENDS
+
+gpu/*.cu
+
+)
+
+list(REMOVE_ITEM CPP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/playground.cpp")
+add_executable(${TARGET_EXE}
+
+${CPP_SOURCES}
+
+${CUDA_SOURCES}
+
+) 
+
 set_target_properties(${TARGET_EXE} PROPERTIES
-    CUDA_SEPARABLE_COMPILATION ON
+    CUDA_RESOLVE_DEVICE_SYMBOLS ON
     CUDA_ARCHITECTURES native
 )
 
@@ -42,7 +50,16 @@ FetchContent_Declare(
   GIT_TAG        v2.4.2
 )
 FetchContent_MakeAvailable(cli11)
-target_link_libraries(${TARGET_EXE} PRIVATE CLI11::CLI11)
+
+
+find_package(CUDAToolkit REQUIRED)
+
+
+target_link_libraries(${TARGET_EXE} PRIVATE
+    CLI11::CLI11
+    CUDA::cudart
+)
+
 
 
 

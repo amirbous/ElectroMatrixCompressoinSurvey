@@ -14,6 +14,8 @@
 #include <cmath>
 #include <iomanip>
 
+#include "include/model.hpp"
+
 
 
 template <typename T_index, typename T_value>
@@ -42,7 +44,10 @@ struct DenseMatrix {
     }
 };
 
-
+template <typename T_index, typename T_value>
+void EvaluteError(T_value radius, T_value load_value,
+                DenseMatrix<T_index,T_value>& x0, const Model<T_index,T_value>& electrostatics_problem_properties);
+                
 template<typename T_index, typename T_value>
 void gmres(
     const DenseMatrix<T_index,T_value>& A,

@@ -46,8 +46,7 @@ void LoadGeometry( std::vector<Vertex<T_index, T_value>>& vertices,
 
         std::ifstream file(filename);
         if (!file.is_open()) {
-            std::cerr << "Error: Could not open " << filename << std::endl;
-            continue;
+            throw std::runtime_error("Could not open geometry file: " + filename);
         }
 
         int vertex_offset = static_cast<int>(vertices.size());
@@ -130,8 +129,7 @@ void ReadConfig(Model<T_index, T_value>& electrostatic_model)
 
     std::ifstream config_file(config_filename);
     if (!config_file.is_open()) {
-        std::cerr << "Error: Could not open config file: " << config_filename << std::endl;
-        return;
+        throw std::runtime_error("Could not open config file: " + config_filename);
     }
 
     config_file >> electrostatic_model.model_name;

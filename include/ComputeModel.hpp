@@ -24,7 +24,7 @@ void AssembleMatrixLinear(
     );
 
 template <typename T_index, typename T_value>
-void AssembleMatrixLinearTr6(
+void AssembleMatrixTr6(
     const Model<T_index, T_value>& electrostatics_problem_properties,
     const std::vector<Vertex<T_index, T_value>>& vertices,
     const std::vector<FaceFlat<T_index, T_value>>& faces_flat,

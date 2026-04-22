@@ -106,6 +106,14 @@ void AssembleMatrixLinear(
     DenseMatrix<T_index, T_value>& A,
     DenseMatrix<T_index, T_value>& b
 ) {
+    // error checks for empty geometry
+    if (electrostatics_problem_properties.n_main_vertices == 0) {
+        throw std::invalid_argument("AssembleMatrixLinear: No main vertices in the model");
+    }
+    if (electrostatics_problem_properties.n_faces == 0) {
+        throw std::invalid_argument("AssembleMatrixLinear: No faces in the model");
+    }
+
     for (T_index i = 0; i < electrostatics_problem_properties.n_main_vertices; ++i) {
 
         const T_value cx = vertices[i].x;
@@ -172,7 +180,7 @@ void AssembleMatrixLinear(
 }
 
 template <typename T_index, typename T_value>
-void AssembleMatrixLinearTr6(
+void AssembleMatrixTr6(
     const Model<T_index, T_value>& electrostatics_problem_properties,
     const std::vector<Vertex<T_index, T_value>>& vertices,
     const std::vector<FaceFlat<T_index, T_value>>& faces_flat,
@@ -200,7 +208,7 @@ template void AssembleMatrixLinear<int, double>(
     DenseMatrix<int, double>&
 );
 
-template void AssembleMatrixLinearTr6<int, float>(
+template void AssembleMatrixTr6<int, float>(
     const Model<int, float>&,
     const std::vector<Vertex<int, float>>&,
     const std::vector<FaceFlat<int, float>>&,
@@ -208,7 +216,7 @@ template void AssembleMatrixLinearTr6<int, float>(
     DenseMatrix<int, float>&
 );
 
-template void AssembleMatrixLinearTr6<int, double>(
+template void AssembleMatrixTr6<int, double>(
     const Model<int, double>&,
     const std::vector<Vertex<int, double>>&,
     const std::vector<FaceFlat<int, double>>&,

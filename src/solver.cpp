@@ -1,5 +1,6 @@
 #include "include/solver.hpp"
 #include "include/model.hpp"
+#include "include/integrator.hpp"
 
 #include <vector>
 #include <map>
@@ -48,6 +49,11 @@ void gmres(
     T_index max_iter,
     T_value tol)
 {
+    // error check for empty matrix
+    if (A.cols == 0 || A.rows == 0) {
+        throw std::invalid_argument("gmres: Input matrix A must be non-empty");
+    }
+
     T_index n = A.rows; 
 
     std::vector<T_value> r(n);
@@ -176,20 +182,22 @@ void gmres(
 
 // TODO: for convergence testing: will take the radius of a shhere, and a vector x and get the error
 //        by comparing against the actual values
-/*
 template <typename T_index, typename T_value>
-void EvaluteError(T_value radius, DenseMatrix<T_index,T_value>& x0, const Model<T_index,T_value>& electrostatics_problem_properties) {
+void EvaluteError(T_value radius, T_value load_value,
+                DenseMatrix<T_index,T_value>& x0, const Model<T_index,T_value>& electrostatics_problem_properties) {
 
-    T_value true_density = 10.0 / (4.0 * IntegratorConstants::pi<T_value> * 10.0);
+    // Correct general analytical expression: q = V / (4 * pi * R)
+    T_value true_density_analytic = load_value / (4.0 * IntegratorConstants::pi<T_value> * radius);
+    
+    T_value L2_error{0};
+    T_value max_error{0};
+    T_value sum_density{0};
+    T_index worst_node{0};
 
-    T_value L2_error = 0.0;
-    T_value max_error = 0.0;
-    T_value sum_density = 0.0;
-    index_type worst_node = 0;
-
-    for (index_type i = 0; i < electrostatics_problem_properties.n_main_vertices; ++i) {
-        T_value calc = (*x0)(i, 0);
-        T_value diff = std::abs(calc - true_density);
+    for (T_index i = 0; i < electrostatics_problem_properties.n_main_vertices; ++i) {
+        T_value calc = x0(i, 0);
+        // Compare against the corrected analytical density
+        T_value diff = std::abs(calc - true_density_analytic); 
         
         sum_density += calc;
         L2_error += diff * diff;
@@ -204,13 +212,12 @@ void EvaluteError(T_value radius, DenseMatrix<T_index,T_value>& x0, const Model<
     T_value avg_density = sum_density / electrostatics_problem_properties.n_main_vertices;
 
     std::cout << "-----------------------------------" << std::endl;
-    std::cout << "Analytical Density:   " << true_density << std::endl;
+    std::cout << "Analytical Density:   " << true_density_analytic << std::endl;
     std::cout << "True Average Density: " << avg_density << std::endl;
     std::cout << "RMS Error:            " << L2_error << std::endl;
     std::cout << "Max Absolute Error:   " << max_error << " (at Node " << worst_node << ")" << std::endl;
-    std::cout << "-----------------------------------" << std::endl;;
-
-}*/
+    std::cout << "-----------------------------------" << std::endl;
+}
 
 template void gmres<int, float>(
     const DenseMatrix<int,float>& A,
@@ -227,3 +234,9 @@ template void gmres<int, double>(
     int restart,
     int max_iter,
     double tol);
+
+template void EvaluteError<int, float>(float radius, float load_value,
+                DenseMatrix<int,float>& x0, const Model<int,float>& electrostatics_problem_properties);
+
+template void EvaluteError<int, double>(double radius, double load_value,
+                DenseMatrix<int,double>& x0, const Model<int,double>& electrostatics_problem_properties);
