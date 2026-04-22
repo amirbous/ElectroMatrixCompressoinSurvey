@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.0.0)
-project(C_CASOPT VERSION 1.0.0 LANGUAGES CXX)
+project(C_CASOPT VERSION 1.0.0 LANGUAGES CXX CUDA)
 
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -13,17 +13,24 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(TARGET_EXE "elec")
 
 set(SOURCES
+    # general kernels and cpu files
     src/main.cpp
     src/IO.cpp
     src/ComputeModel.cpp
-    src/integrator.cpp
     src/Geometry.cpp
     src/solver.cpp
+
+    # gpu kernels and files
+    gpu/ComputeModel.cu
+    gpu/solver.cu
 )
 
 
-
 add_executable(${TARGET_EXE} ${SOURCES})
+set_target_properties(${TARGET_EXE} PROPERTIES
+    CUDA_SEPARABLE_COMPILATION ON
+    CUDA_ARCHITECTURES native
+)
 
 
 
@@ -42,10 +49,12 @@ target_link_libraries(${TARGET_EXE} PRIVATE CLI11::CLI11)
 target_include_directories(${TARGET_EXE} PRIVATE ${PROJECT_SOURCE_DIR})
 
 # Add debug flags explicitly if you want extra info, though CMAKE_BUILD_TYPE=Debug handles most
-target_compile_options(${TARGET_EXE} PRIVATE 
-    -Wall -Wextra -Wpedantic
-    $<$<CONFIG:Debug>:-O0 -g3>
-    $<$<CONFIG:Release>:-O3 -DNDEBUG>
+target_compile_options(${TARGET_EXE} PRIVATE
+    $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wpedantic>
+)
+
+target_compile_options(${TARGET_EXE} PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>
 )
 
 set_target_properties(${TARGET_EXE} PROPERTIES

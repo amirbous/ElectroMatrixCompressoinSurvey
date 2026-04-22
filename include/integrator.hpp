@@ -1,7 +1,7 @@
 #ifndef INTEGRATOR_HPP
 #define INTEGRATOR_HPP
 
-#include "model.hpp"
+#include "include/model.hpp"
 
 #include <vector>
 #include <cstddef>
@@ -59,79 +59,6 @@ namespace IntegratorConstants
         T_value(0.181341891689181), T_value(0.156853322938944), T_value(0.111190517226687), T_value(0.0506142681451881)
     };
 }
-
-
-namespace AlgGeo
-{
-
-    template<typename T_value>
-    struct Tri3
-    {
-        T_value c1 = T_value{0};
-        T_value c2 = T_value{0};
-        T_value c3 = T_value{0};
-    };
-
-    template<typename T_value>
-    Vec3<T_value> operator+(const Vec3<T_value> &a, const Vec3<T_value> &b);
-
-    template<typename T_value>
-    Vec3<T_value> operator-(const Vec3<T_value> &a, const Vec3<T_value> &b);
-
-    template<typename T_value>
-    Vec3<T_value> operator*(T_value s, const Vec3<T_value> &v);
-
-    template<typename T_value>
-    T_value Dot(const Vec3<T_value> &a, const Vec3<T_value> &b);
-
-    template<typename T_value>
-    Vec3<T_value> Cross(const Vec3<T_value> &a, const Vec3<T_value> &b);
-
-    template<typename T_value>
-    T_value Norm(const Vec3<T_value> &v);
-
-    template<typename T_index, typename T_value>
-    Vec3<T_value> VertexPos(const Vertex<T_index, T_value> &v);
-
-}
-
-enum class ElectrostaticMode {
-    Laplace = 0,
-    Poisson = 1
-};
-
-enum class BemMode {
-    Indirect = 0,
-    Direct = 1
-};
-
-// algebra matrix stuff
-// Minimal dense matrix container (row-major).
-template <typename T_index, typename T_value>
-struct DenseMatrix {
-    T_index rows = 0;
-    T_index cols = 0;
-    std::vector<T_value> data; // rows*cols
-
-    DenseMatrix() = default;
-
-    DenseMatrix(T_index r, T_index c, T_value init = T_value{})
-        : rows(r), cols(c), data(r * c, init) {}
-
-    T_value& operator()(T_index r, T_index c) {
-        if (r >= rows || c >= cols) {
-            throw std::out_of_range("DenseMatrix index out of range");
-        }
-        return data[r * cols + c];
-    }
-
-    const T_value& operator()(T_index r, T_index c) const {
-        if (r >= rows || c >= cols) {
-            throw std::out_of_range("DenseMatrix index out of range");
-        }
-        return data[r * cols + c];
-    }
-};
 
 
 

@@ -79,7 +79,7 @@ int main(int argc, char* argv[])  {
     gmres(*A, *x0, *b, 50, 1000, 1e-6);
     std::chrono::steady_clock::time_point end_solve = std::chrono::steady_clock::now();
 
-    PrintGeomSummary(vertices, faces_flat);
+    PrintGeomSummary(vertices, faces_flat, electrostatics_problem_properties);
 
     return 0;
 

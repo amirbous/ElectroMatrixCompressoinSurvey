@@ -3,6 +3,7 @@
 
 #include "include/model.hpp"
 #include "include/integrator.hpp"
+#include "include/solver.hpp"
 
 #include <stdio.h>
 #include <string>

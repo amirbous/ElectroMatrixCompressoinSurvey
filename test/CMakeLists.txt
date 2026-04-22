@@ -24,7 +24,6 @@ add_executable(${TARGET_INPUT}
 add_executable(${TARGET_KERNEL}
     ${CMAKE_SOURCE_DIR}/src/IO.cpp
     ${CMAKE_SOURCE_DIR}/src/ComputeModel.cpp
-    ${CMAKE_SOURCE_DIR}/src/integrator.cpp
     ${CMAKE_SOURCE_DIR}/test/kernel_test.cpp
 )
 

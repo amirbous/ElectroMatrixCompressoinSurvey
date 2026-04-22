@@ -1,7 +1,7 @@
 // just for small backup and testing purposes
-#include "../model.hpp"
-#include "../ComputeModel.hpp"
-#include "../integrator.hpp"
+#include "include/model.hpp"
+#include "include/ComputeModel.hpp"
+#include "include/integrator.hpp"
 
 // Helper to normalize the array in place
 // Note: depending on performance, maybe just use as lambda expression instead

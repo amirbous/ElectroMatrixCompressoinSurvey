@@ -1,5 +1,5 @@
-#include "../include/solver.hpp"
-#include "../include/model.hpp"
+#include "include/solver.hpp"
+#include "include/model.hpp"
 
 #include <vector>
 #include <map>
@@ -178,7 +178,7 @@ void gmres(
 //        by comparing against the actual values
 /*
 template <typename T_index, typename T_value>
-void EvaluteError() {
+void EvaluteError(T_value radius, DenseMatrix<T_index,T_value>& x0, const Model<T_index,T_value>& electrostatics_problem_properties) {
 
     T_value true_density = 10.0 / (4.0 * IntegratorConstants::pi<T_value> * 10.0);
 

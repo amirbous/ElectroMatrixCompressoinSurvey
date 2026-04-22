@@ -1,5 +1,5 @@
-#include "../include/Geometry.hpp"
-#include "../include/model.hpp"
+#include "include/Geometry.hpp"
+#include "include/model.hpp"
 
 #include <vector>
 #include <map>
@@ -78,9 +78,15 @@ void ReorderVertices(
 template <typename T_index, typename T_value>
 void PrintGeomSummary(
     const std::vector<Vertex<T_index, T_value>>& vertices,
-    const std::vector<FaceFlat<T_index, T_value>>& faces_flat) 
+    const std::vector<FaceFlat<T_index, T_value>>& faces_flat,
+    const Model<T_index, T_value>& electrostatics_problem_properties) 
 {
 
+
+    if (electrostatics_problem_properties.n_faces == 0) {
+        std::cout << "No faces found in the geometry. Cannot compute summary." << std::endl;
+        return;
+    }
 
     T_value min_edge = std::numeric_limits<T_value>::max();
     T_value max_edge = 0.0;
@@ -152,19 +158,18 @@ void PrintGeomSummary(
     std::cout << "Avg Triangle Area:   " << avg_area << std::endl;
     std::cout << "-----------------------------------" << std::endl;
 
-
-
-
 }
 
 
 template void PrintGeomSummary<int, double>(
     const std::vector<Vertex<int, double>>& vertices,
-    const std::vector<FaceFlat<int, double>>& faces_flat
+    const std::vector<FaceFlat<int, double>>& faces_flat,
+    const Model<int, double>& electrostatics_problem_properties
 );
 template void PrintGeomSummary<int, float>(
     const std::vector<Vertex<int, float>>& vertices,
-    const std::vector<FaceFlat<int, float>>& faces_flat
+    const std::vector<FaceFlat<int, float>>& faces_flat,
+    const Model<int, float>& electrostatics_problem_properties
 );
 
 
