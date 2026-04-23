@@ -21,9 +21,8 @@ src/*.cpp
 
 
 file(GLOB_RECURSE CUDA_SOURCES CONFIGURE_DEPENDS
-
-gpu/*.cu
-
+    gpu/*.cu
+    src/*.cu   
 )
 
 list(REMOVE_ITEM CPP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/playground.cpp")
@@ -37,6 +36,7 @@ ${CUDA_SOURCES}
 
 set_target_properties(${TARGET_EXE} PROPERTIES
     CUDA_RESOLVE_DEVICE_SYMBOLS ON
+    CUDA_SEPARABLE_COMPILATION ON
     CUDA_ARCHITECTURES native
 )
 

@@ -174,9 +174,6 @@ void AssembleMatrixLinear(
     }
 
 
-    for (T_index i = 0; i < electrostatics_problem_properties.n_main_vertices; ++i) {
-        b(i, 0) = vertices[i].load_value;
-    }
 }
 
 template <typename T_index, typename T_value>

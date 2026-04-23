@@ -140,7 +140,7 @@ __device__ inline void IntegrateLinearSingular_device(
 
 
 template <typename T_index, typename T_value>
-__global__ void AssembleMatrixLinear(
+__global__ void AssembleMatrixLinearDevice(
     T_index n_main_vertices,
     T_index n_faces,
     const Vertex<T_index, T_value>* vertices,
@@ -151,7 +151,7 @@ __global__ void AssembleMatrixLinear(
     // row id in matrix, as well as vertex id in sorted vertices array
     const T_index v_id = blockIdx.x * blockDim.x + threadIdx.x;
 
-    if (v_id > n_main_vertices) {
+    if (v_id >= n_main_vertices) {
         return;
     }
 
@@ -189,19 +189,19 @@ __global__ void AssembleMatrixLinear(
 
         // no need for atmic, as each thread acts on one row; once at a time 
         // big relief :)
-        if (i == v1) {
+        if (v_id == v1) {
             IntegrateLinearSingular_device(p1x, p1y, p1z, p2x, p2y, p2z, p3x, p3y, p3z, parallelogram_area, c);
             A_data[v_id * n_main_vertices + v1] += c[0];
             A_data[v_id * n_main_vertices + v2] += c[1];
             A_data[v_id * n_main_vertices + v3] += c[2];
         } 
-        else if (i == v2) {
+        else if (v_id == v2) {
             IntegrateLinearSingular_device(p2x, p2y, p2z, p3x, p3y, p3z, p1x, p1y, p1z, parallelogram_area, c);
             A_data[v_id * n_main_vertices + v2] += c[0];
             A_data[v_id * n_main_vertices + v3] += c[1];
             A_data[v_id * n_main_vertices + v1] += c[2];
         } 
-        else if (i == v3) {
+        else if (v_id == v3) {
             IntegrateLinearSingular_device(p3x, p3y, p3z, p1x, p1y, p1z, p2x, p2y, p2z, parallelogram_area, c);
             A_data[v_id * n_main_vertices + v3] += c[0];
             A_data[v_id * n_main_vertices + v1] += c[1];
@@ -217,7 +217,7 @@ __global__ void AssembleMatrixLinear(
 }
 
 
-template __global__ void AssembleMatrixLinear<int, double>(
+template __global__ void AssembleMatrixLinearDevice<int, double>(
     int n_main_vertices,
     int n_faces,
     const Vertex<int, double>* vertices,
@@ -226,7 +226,7 @@ template __global__ void AssembleMatrixLinear<int, double>(
     double* b_data
 );
 
-template __global__ void AssembleMatrixLinear<int, float>(
+template __global__ void AssembleMatrixLinearDevice<int, float>(
     int n_main_vertices,
     int n_faces,
     const Vertex<int, float>* vertices,
